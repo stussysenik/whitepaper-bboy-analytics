@@ -1,0 +1,11 @@
+Color science bench summary
+runs:          50245
+crashes:       0
+free_disk_gb:  50.79
+best_score:    68.1182
+best_run_id:   20260402T140224Z
+description:   promote global best from color-science-bench-swarm-b
+spectral_de:   3.9776
+adaptation:    0.0000
+distance:      0.0000
+neutral_ab:    0.0000

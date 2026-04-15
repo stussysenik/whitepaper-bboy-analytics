@@ -1,0 +1,27 @@
+fit_learning_rate:      0.002743
+fit_steps:              2200
+fit_loss:               w_xyz*mean(((xyz_hat-xyz)/sigma_xyz)^2) + w_y*mean(((Y_hat-Y)/sigma_Y)^2) + lambda*mean(W^2)
+fit_initial_loss:       0.262131
+fit_final_loss:         0.233753
+fit_best_loss:          0.233753
+fit_training_rmse:      3.988901
+fit_training_y_rmse:    4.151305
+measured_dataset:       0
+measured_cal_pairs:     0
+measured_eval_pairs:    0
+measured_adapt_pairs:   0
+measured_distance_pairs:0
+total_score:           68.118161
+spectral_delta_e00:    3.977618
+spectral_xyz_rmse:     4.010053
+adaptation_delta_e00:  0.000000
+distance_rmse:         0.000000
+neutral_ab_rmse:       0.000000
+spectral_de_median:    3.766911
+spectral_de_p95:       9.276861
+adaptation_de_p95:     0.000000
+distance_abs_median:   0.000000
+distance_abs_p95:      0.000000
+spectral_cases:        70
+adaptation_cases:      33
+distance_cases:        72

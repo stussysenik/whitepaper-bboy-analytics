@@ -1,0 +1,27 @@
+[submodule "repos/bboy-filter"]
+	path = repos/bboy-filter
+	url = https://github.com/stussysenik/bboy-filter.git
+[submodule "repos/breaking-flashcards"]
+	path = repos/breaking-flashcards
+	url = https://github.com/stussysenik/breaking-flashcards.git
+[submodule "repos/breakdex-flutter"]
+	path = repos/breakdex-flutter
+	url = https://github.com/stussysenik/breakdex-flutter.git
+[submodule "repos/lua-breaking"]
+	path = repos/lua-breaking
+	url = https://github.com/stussysenik/lua-breaking.git
+[submodule "repos/godot-jolt-playground"]
+	path = repos/godot-jolt-playground
+	url = https://github.com/stussysenik/godot-jolt-playground.git
+[submodule "repos/rb-breakdex"]
+	path = repos/rb-breakdex
+	url = https://github.com/stussysenik/rb-breakdex.git
+[submodule "repos/artist-os-audio"]
+	path = repos/artist-os-audio
+	url = https://github.com/stussysenik/artist-os-audio.git
+[submodule "repos/breakdex-tauri"]
+	path = repos/breakdex-tauri
+	url = https://github.com/stussysenik/breakdex-tauri.git
+[submodule "repos/dance-hit-audio-signature-matlab-playground"]
+	path = repos/dance-hit-audio-signature-matlab-playground
+	url = https://github.com/stussysenik/dance-hit-audio-signature-matlab-playground.git

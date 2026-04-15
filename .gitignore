@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+node_modules/
+*.lockb
+.ruff_cache/

@@ -1,0 +1,11 @@
+{
+  "adaptation_delta_e00": 0.0,
+  "description": "promote global best from color-science-bench-swarm-b",
+  "distance_rmse": 0.0,
+  "neutral_ab_rmse": 0.0,
+  "run_id": "20260402T140224Z",
+  "spectral_delta_e00": 3.977618,
+  "spectral_xyz_rmse": 4.010053,
+  "total_score": 68.118161,
+  "updated_at": "2026-04-02T14:02:24.263632+00:00"
+}
