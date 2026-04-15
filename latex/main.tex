@@ -1,0 +1,115 @@
+\documentclass[11pt,a4paper]{article}
+
+% ── Encoding & Fonts ──
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+% ── Math ──
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+
+% ── Layout ──
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{parskip}
+
+% ── Tables & Graphics ──
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+
+% ── Colors & Boxes ──
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% ── Hyperlinks ──
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=green!50!black,urlcolor=blue!60!black]{hyperref}
+
+% ── Custom Colors ──
+\definecolor{mtsgreen}{HTML}{2ECC71}
+\definecolor{mtsblue}{HTML}{3498DB}
+\definecolor{mtsred}{HTML}{E74C3C}
+\definecolor{mtsorange}{HTML}{F39C12}
+\definecolor{mtspurple}{HTML}{9B59B6}
+\definecolor{mtsgray}{HTML}{7F8C8D}
+
+% ── Custom Boxes ──
+\newtcolorbox{resultbox}[1][]{
+  colback=green!5!white, colframe=mtsgreen!80!black,
+  fonttitle=\bfseries, title={#1}, breakable, boxrule=0.8pt
+}
+\newtcolorbox{limitbox}[1][]{
+  colback=red!5!white, colframe=mtsred!80!black,
+  fonttitle=\bfseries, title={#1}, breakable, boxrule=0.8pt
+}
+\newtcolorbox{insightbox}[1][]{
+  colback=blue!5!white, colframe=mtsblue!80!black,
+  fonttitle=\bfseries, title={#1}, breakable, boxrule=0.8pt
+}
+\newtcolorbox{cotbox}[1][]{
+  colback=purple!5!white, colframe=mtspurple!80!black,
+  fonttitle=\bfseries, title={#1}, breakable, boxrule=0.8pt
+}
+
+% ── Theorem Environments ──
+\newtheorem{claim}{Claim}[section]
+\newtheorem{limitation}{Limitation}[section]
+
+% ── Shortcuts ──
+\newcommand{\mucoeff}{\mu}
+\newcommand{\taustar}{\tau^*}
+\newcommand{\J}{\mathbf{J}}
+\newcommand{\V}{\mathbf{V}}
+\newcommand{\A}{\mathbf{A}}
+\newcommand{\D}{\mathbf{D}}
+\newcommand{\zmove}{\mathbf{z}_{\text{move}}}
+\newcommand{\zpose}{\mathbf{z}_{\text{pose}}}
+\newcommand{\zspec}{\mathbf{z}_{\text{spectral}}}
+\newcommand{\taumax}{\tau_{\max}}
+\newcommand{\tauaudio}{t_{\text{audio}}}
+\newcommand{\R}{\mathbf{R}}
+\newcommand{\SNR}{\text{SNR}_{\text{deriv}}}
+\newcommand{\Hhot}{H}
+\newcommand{\Mmove}{M}
+
+% ── Title ──
+\title{\textbf{A Quantitative Framework for Breaking Analysis}\\[0.5em]
+\large Musicality, Biomechanics, and Community-Centered Knowledge Systems}
+\author{MTS Team}
+\date{Version 1.1 --- April 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Breaking's debut at the Paris 2024 Olympic Games exposed a fundamental tension: the world's most musically-driven athletic art form is judged entirely subjectively. No reproducible metric exists for \emph{musicality}---the quality most practitioners consider the soul of the dance. This paper presents the \textbf{MTS framework} for quantitative breaking analysis, developed from first principles across computer vision, biomechanics, musicology, and community-centered design.
+
+We introduce three contributions:
+
+\begin{enumerate}[nosep]
+\item \textbf{$\mucoeff$---the musicality coefficient}: a cross-correlation metric between 3D joint velocity spectrograms and psychoacoustic audio signatures. Validated at $\mucoeff = 0.425 \pm 0.081$ ($p < 0.001$, Cohen's $d = 4.15$) across three Red Bull BC One dancers, with $41\times$ separation from random-motion controls.
+
+\item \textbf{TRIVIUM scoring}: a segment-aware evaluation framework decomposing performance into Body (40\%), Soul (35\%), and Mind (25\%) dimensions, aligned with WDSF judging criteria and BRACE dataset annotations.
+
+\item \textbf{The Move Knowledge Pool}: a vector-similarity architecture for community-contributed move signatures---96-dimensional embeddings (64 pose + 32 spectral) enabling $O(1)$ nearest-neighbor lookup across a global vocabulary of breaking movements.
+\end{enumerate}
+
+The framework operates across three capture tiers: iPhone solo (\$0 additional), event rig (\$4,300), and broadcast multi-cam (\$8,000+). All scoring runs on CPU; only 3D reconstruction requires GPU. The system is designed not as a judge replacement, but as a community tool---enabling practitioners to study their own movement vocabulary, track progression, and preserve cultural knowledge that would otherwise remain in bodies and cyphers.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ────────────────────────────────────────────────────────
+\input{sections/01-culture}
+\input{sections/02-math}
+\input{sections/03-architecture}
+\input{sections/04-scoring}
+\input{sections/05-knowledge-pool}
+\input{sections/06-verification}
+\input{sections/07-gaps}
+\input{sections/08-cot}
+
+\end{document}

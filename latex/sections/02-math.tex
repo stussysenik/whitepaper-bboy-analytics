@@ -1,0 +1,280 @@
+\section{Mathematical Framework}\label{sec:math}
+
+\begin{quote}
+``Mathematics is the language in which God has written the universe.''\\
+--- Galileo. We apply it to the cypher.
+\end{quote}
+
+\subsection{Foundational Principle: Audio Timecode as Parent Coordinate}\label{subsec:audio-parent}
+
+Every measurement in this framework is subordinate to one absolute reference: \textbf{the audio timecode of the song being danced to}.
+
+Let $\tauaudio$ denote continuous time in seconds relative to the start of the musical track. All other coordinate systems---video frames, skeleton frames, beat positions, segment boundaries---are indexed by $\tauaudio$ via known mappings:
+
+\begin{equation}
+\tauaudio = \frac{f_{\text{video}}}{f_{\text{fps}}} + \Delta_{\text{sync}}
+\end{equation}
+
+where $f_{\text{video}}$ is the video frame index, $f_{\text{fps}}$ is the video frame rate, and $\Delta_{\text{sync}}$ is an audio-video synchronization offset (typically $< 40\text{ms}$ for direct capture, up to $200\text{ms}$ for broadcast footage).
+
+\begin{insightbox}[Why audio is the parent, not video]
+\begin{itemize}[nosep]
+\item A dancer responds to \emph{music}, not to frame boundaries
+\item Beats exist at fractional frame positions---they do not align to the video temporal grid
+\item The song has a fixed duration $T_{\text{song}}$---this is the absolute maximum score canvas
+\item All scoring is computed as integrals over $\tauaudio \in [0, T_{\text{song}}]$
+\end{itemize}
+\end{insightbox}
+
+A full song = the maximum achievable score. A round is a window into that canvas. The dancer's performance is a trajectory through 3D space indexed by audio time.
+
+\subsection{The Movement Representation}\label{subsec:movement}
+
+\subsubsection{Raw Skeleton Tensor}
+
+From 3D reconstruction (GVHMR/JOSH), we obtain a joint position tensor:
+\begin{equation}
+\J \in \mathbb{R}^{F \times K \times 3}
+\end{equation}
+where $F$ is the number of frames, $K$ is the number of joints ($K = 22$ for SMPL body, $K = 127$ for full SMPLX with hands), and $3$ is the spatial dimension $(x, y, z)$ in world-grounded meters.
+
+\subsubsection{Velocity and Acceleration Tensors}
+
+Velocity via central differences:
+\begin{equation}
+\V(f) = \frac{\J(f+1) - \J(f-1)}{2\Delta t} \in \mathbb{R}^{K \times 3}
+\end{equation}
+where $\Delta t = 1 / f_{\text{fps}}$.
+
+Acceleration via central differences on $\V$:
+\begin{equation}
+\A(f) = \frac{\V(f+1) - \V(f-1)}{2\Delta t} \in \mathbb{R}^{K \times 3}
+\end{equation}
+
+\subsubsection{Per-Joint Speed Signal}
+\begin{equation}
+s_k(f) = \|\V(f, k, :)\|_2 \in \mathbb{R}_{\geq 0}
+\end{equation}
+
+\subsubsection{Total Movement Energy}
+
+The scalar time series that represents ``how much the dancer is moving'' at each frame:
+\begin{equation}
+\boxed{\Mmove(f) = \sum_{k=1}^{K} \|\V(f, k, :)\|_2}
+\end{equation}
+
+This is the movement side of $\mucoeff$. We correlate $\Mmove(t)$ against audio hotness $\Hhot(t)$.
+
+\subsubsection{Savitzky-Golay Denoising}
+
+3D reconstruction introduces noise ($\sim 57\text{mm}$ MPJPE for GVHMR, $\sim 175\text{mm}$ W-MPJPE for JOSH). We apply per-joint per-axis Savitzky-Golay filtering:
+\begin{equation}
+\tilde{s}_k(f) = \text{SG}(s_k,\ w=31,\ p=3)
+\end{equation}
+
+At 30fps with $w=31$: effective cutoff $\approx 2.9\text{Hz}$. This preserves move-level rhythm while suppressing reconstruction jitter.
+
+\begin{limitbox}[SG Window Sensitivity (EXP-007)]
+\centering
+\begin{tabular}{cccc}
+\toprule
+SG Window $w$ & $\mucoeff$ (toprock) & Beat Align \% & H1 Pass? \\
+\midrule
+11 & 0.649 & 91.3\% & \checkmark \\
+15 & 0.644 & 100.0\% & \checkmark \\
+21 & 0.440 & 91.3\% & \checkmark \\
+\textbf{31 (default)} & \textbf{0.380} & 23.2\% & \checkmark \\
+41 & 0.123 & 53.6\% & \texttimes \\
+\bottomrule
+\end{tabular}
+\end{limitbox}
+
+\subsection{The Audio Representation: 8-Dimensional Psychoacoustic Signature}\label{subsec:audio-8d}
+
+From the 8D engine (MATLAB \texttt{extractFeatures.m} / Go \texttt{analysis.go}), we extract per-window feature vectors:
+\begin{equation}
+\D(t) = \begin{bmatrix} D_1(t) \\ D_2(t) \\ \vdots \\ D_8(t) \end{bmatrix} \in [0, 1]^8
+\end{equation}
+
+\begin{center}
+\centering
+\begin{tabular}{clll}
+\toprule
+$i$ & Dimension $D_i$ & Extraction Method & What It Captures \\
+\midrule
+1 & BPM stability & Autocorrelation tempo & Is tempo steady? \\
+2 & Bass energy & Bandpass 20--250\,Hz, RMS & Low-freq ``weight'' \\
+3 & Vocal presence & Spectral centroid + HNR & Is there a human voice? \\
+4 & Beat strength & Onset detection peaks & Percussive prominence \\
+5 & Spectral flux & Euclidean spectral distance & How timbre changes \\
+6 & Rhythm complexity & Onset density + variance & Simple 4/4 vs.\ polyrhythmic \\
+7 & Harmonic richness & Harmonic peak count & Melodic density \\
+8 & Dynamic range & Crest factor (peak/RMS) & Quiet-to-loud contrast \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{Audio Hotness Signal}
+
+\begin{equation}
+\Hhot(t) = \sum_{i=1}^{8} w_i \cdot D_i(t)
+\end{equation}
+
+Default weights: $w_i = 1/8$ (uniform). Contextual presets exist for club/battle, practice, and showcase.
+
+\textbf{Hot threshold}: Segments where $\Hhot(t) > \bar{\Hhot} + \sigma_{\Hhot}$ are classified as \emph{hot}---approximately the top 16\% of audio energy moments.
+
+\begin{insightbox}[Beats $\neq$ hotness]
+A ``hot'' moment is not necessarily a beat, and a beat is not necessarily hot. A sustained bass drop can be hot without distinct beats; a sparse percussion break has strong beats but low hotness. $\mucoeff$ correlates movement with $\Hhot(t)$, not with individual beats.
+\end{insightbox}
+
+\subsection{The Musicality Coefficient $\mucoeff$}
+
+\subsubsection{Cross-Correlation Definition}
+
+Given movement energy $\Mmove(t)$ and audio hotness $\Hhot(t)$, both normalized to zero mean and unit variance:
+\begin{equation}
+C(\tau) = \frac{\sum_t \left(\Mmove(t) - \bar{\Mmove}\right)\left(\Hhot(t+\tau) - \bar{\Hhot}\right)}{\sqrt{\sum_t \left(\Mmove(t) - \bar{\Mmove}\right)^2 \cdot \sum_t \left(\Hhot(t+\tau) - \bar{\Hhot}\right)^2}}
+\end{equation}
+
+\subsubsection{Musicality Score}
+
+\begin{equation}
+\boxed{\mucoeff = \max_{\tau \in [-\taumax,\, +\taumax]} C(\tau)}
+\end{equation}
+
+where $\taumax = 200\text{ms}$, bounded by human reaction time to musical beats.
+
+\subsubsection{Optimal Lag}
+
+\begin{equation}
+\taustar = \arg\max_\tau C(\tau)
+\end{equation}
+
+\begin{center}
+\centering
+\begin{tabular}{lll}
+\toprule
+$\taustar$ range & Meaning & Level \\
+\midrule
+$\taustar < -30\text{ms}$ & Dancer \textbf{anticipates} the beat & World-class \\
+$|\taustar| \leq 30\text{ms}$ & Dancer is \textbf{on} the beat & Advanced \\
+$\taustar > 30\text{ms}$ & Dancer \textbf{reacts} to the beat & Developing \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{resultbox}[Validated Result]
+$\mucoeff = 0.425 \pm 0.081$ across 3 Red Bull BC One dancers (lil g, Neguin, Morris). $41\times$ separation from random-motion controls. $p < 0.001$, Cohen's $d = 4.15$.
+\end{resultbox}
+
+\subsubsection{Stability Score}
+
+\begin{equation}
+S = \text{clip}\left(\bar{C}_{\text{local}} - \text{std}(C_{\text{local}}),\ 0,\ 1\right)
+\end{equation}
+
+where $C_{\text{local}}$ are cross-correlation peaks computed over sliding windows of width $\lfloor T/4 \rfloor$. This measures whether musicality is sustained throughout the round or occurs only in bursts.
+
+\subsection{The Full Round as a 4D Tensor}
+
+A complete round is a 4D tensor:
+\begin{equation}
+\mathcal{T} \in \mathbb{R}^{F \times K \times 3 \times C}
+\end{equation}
+where $F$ = frames, $K$ = joints, $3$ = spatial coordinates, and $C$ = channels (position, velocity, acceleration).
+
+Two rounds compared via tensor decomposition:
+\begin{equation}
+\mathcal{T}_A \approx \sum_{r=1}^{R} \lambda_r \cdot \mathbf{a}_r \circ \mathbf{b}_r \circ \mathbf{c}_r \circ \mathbf{d}_r
+\end{equation}
+
+Round similarity via Frobenius norm:
+\begin{equation}
+d_{\text{tensor}}(\mathcal{T}_A, \mathcal{T}_B) = \left\| \mathcal{T}_A - \mathcal{T}_B \right\|_F
+\end{equation}
+
+\subsection{Move Signatures: 96-Dimensional Fingerprinting}
+
+Each detected move is embedded:
+\begin{equation}
+\zmove = \begin{bmatrix} \zpose \in \mathbb{R}^{64} \\ \zspec \in \mathbb{R}^{32} \end{bmatrix} \in \mathbb{R}^{96}
+\end{equation}
+
+where $\zpose$ is PCA-reduced joint trajectory (64-dim) and $\zspec$ is FFT coefficients of movement energy (32-dim).
+
+\subsubsection{Rotation Physics for Power Moves}
+
+For moves involving axial rotation (headspins, 1990s, windmills):
+
+\textbf{Angular momentum:}
+\begin{equation}
+\mathbf{L}(t) = \sum_{k} \mathbf{r}_k(t) \times m_k \mathbf{v}_k(t)
+\end{equation}
+
+\textbf{Moment of inertia about the rotation axis:}
+\begin{equation}
+I(t) = \sum_{k} m_k \cdot d_k(t)^2
+\end{equation}
+
+\textbf{Angular velocity:}
+\begin{equation}
+\omega(t) = \frac{L(t)}{I(t)}
+\end{equation}
+
+The \textbf{ice skater effect}: a well-executed 1990s shows $I(t)$ decreasing (legs tucking) with $\omega(t)$ increasing proportionally, conserving $L(t)$.
+
+\subsection{Derivative Signal Quality}
+
+\begin{equation}
+\SNR = 10 \log_{10}\left(\frac{\mathbb{E}[\V_{\text{clean}}^2]}{\mathbb{E}[(\V_{\text{raw}} - \V_{\text{clean}})^2]}\right) \text{dB}
+\end{equation}
+
+\begin{limitbox}[SNR Threshold by Movement Type]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Movement} & \textbf{Required} & \textbf{GVHMR} & \textbf{JOSH} \\
+\midrule
+Toprock & $> 4.8$\,dB & $\sim 7.2$\,dB & $\sim 9.1$\,dB \\
+Footwork & $> 4.8$\,dB & $\sim 5.8$\,dB & $\sim 8.3$\,dB \\
+\textbf{Power moves} & $> 4.8$\,dB & $\sim 2.1$\,dB & $\sim 3.5$\,dB \\
+Freezes & $> 4.8$\,dB & $\sim 12.0$\,dB & $\sim 14.2$\,dB \\
+\bottomrule
+\end{tabular}
+
+Power moves remain \textbf{below} the SNR threshold with current reconstruction models. This is the honest, unsolved limit.
+\end{limitbox}
+
+\subsection{Notation Table}
+
+\begin{center}
+\centering
+\small
+\begin{tabular}{llp{7cm}}
+\toprule
+\textbf{Symbol} & \textbf{Domain} & \textbf{Definition} \\
+\midrule
+$\tauaudio$ & Time & Audio timecode --- parent coordinate (s) \\
+$\J$ & Vision & Joint position tensor $\in \mathbb{R}^{F \times K \times 3}$ \\
+$\V$ & Biomech & Velocity tensor (m/s) \\
+$\A$ & Biomech & Acceleration tensor (m/s$^2$) \\
+$\Mmove(t)$ & Scoring & Total movement energy \\
+$\D(t)$ & Audio & 8D psychoacoustic feature vector $\in [0,1]^8$ \\
+$\Hhot(t)$ & Audio & Audio hotness signal \\
+$\mucoeff$ & Scoring & Musicality coefficient: $\max_\tau \text{corr}(\Mmove, \Hhot)$ \\
+$\taustar$ & Scoring & Optimal lag (ms) \\
+$S$ & Scoring & Alignment stability \\
+$\zmove$ & Pool & 96-dim move embedding \\
+$E_k$ & Biomech & Kinetic energy (J) \\
+$A_{\text{cov}}$ & Scoring & 3D spatial coverage area (m$^2$) \\
+$F$ & Scoring & Flow score --- transition smoothness \\
+$\mathcal{H}(x,z)$ & Viz & Spatial heatmap (Gaussian KDE) \\
+$G=(V,E,W)$ & Graph & Transition graph \\
+$H(G)$ & Graph & Graph entropy --- strategic unpredictability \\
+$\mathbf{L}(t)$ & Biomech & Angular momentum \\
+$I(t)$ & Biomech & Moment of inertia (kg$\cdot$m$^2$) \\
+$\omega(t)$ & Biomech & Angular velocity (rad/s) \\
+\bottomrule
+\end{tabular}
+\end{center}

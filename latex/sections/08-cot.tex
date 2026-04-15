@@ -1,0 +1,115 @@
+\section{Chain-of-Thought --- Reasoning Provenance}\label{sec:cot}
+
+Every major claim in this paper traces through an explicit chain of reasoning back to specific evidence. No hidden steps, no authority arguments.
+
+\subsection{COT-01: ``$\mucoeff$ measures musicality''}
+
+\begin{cotbox}[5-step chain]
+\begin{enumerate}
+\item Movement energy $\Mmove(t)$ derived from 3D joint velocities $\leftarrow$ JOSH/GVHMR pose estimation $\leftarrow$ BRACE dataset (ECCV 2022)
+\item Audio hotness $\Hhot(t)$ derived from 8D psychoacoustic features $\leftarrow$ MATLAB engine (8 compute functions) $\leftarrow$ music cognition literature
+\item Cross-correlation $C(\tau)$ between $\Mmove$ and $\Hhot$ $\leftarrow$ signal processing $\leftarrow$ validated against human reaction time bounds
+\item $\mucoeff = \max_\tau C(\tau)$ bounded by $\pm 200$\,ms $\leftarrow$ human reaction time literature
+\item $41\times$ separation from random controls $\leftarrow$ EXP-003 $\leftarrow$ permutation test $\leftarrow$ $p < 0.001$
+\end{enumerate}
+
+\textbf{Does NOT prove}: that $\mucoeff$ captures quality of musical interpretation, that $\mucoeff$ generalizes beyond Red Bull BC One footage, or that the 8D features are optimal.
+\end{cotbox}
+
+\subsection{COT-02: ``Power moves are unsolved''}
+
+\begin{cotbox}[5-step chain]
+\begin{enumerate}
+\item Power moves involve axial rotation (headspins, 1990s, windmills) $\leftarrow$ breaking practice
+\item Rotating/inverted poses degrade 3D human pose estimation $\leftarrow$ GVHMR paper limitation, JOSH3 training data bias
+\item $\SNR < 4.8$\,dB for power moves with both reconstructors $\leftarrow$ EXP-008
+\item Without adequate SNR, velocity signals are dominated by reconstruction noise $\leftarrow$ mathematical fact
+\item Therefore: measurements during power move segments must be flagged, not reported $\leftarrow$ honest limit
+\end{enumerate}
+
+\textbf{Could break this chain}: multi-view reconstruction, IMU measurement, CoT-Pose, AddBiomechanics validation. None implemented.
+\end{cotbox}
+
+\subsection{COT-03: ``TRIVIUM aligns with WDSF criteria''}
+
+\begin{cotbox}[Mapping]
+\begin{itemize}[nosep]
+\item Body (40\%) $\to$ Technique (execution, energy, coverage, cleanliness)
+\item Soul (35\%) $\to$ Musicality ($\mucoeff$, stability, lag, beat utilization)
+\item Mind (25\%) $\to$ Variety + Creativity (flow, vocabulary, entropy, energy arc)
+\end{itemize}
+
+\textbf{Does NOT prove}: that the 40/35/25 split is optimal (it's a default), that TRIVIUM captures performativity (it doesn't), or that segment-appropriate scoring is correctly weighted.
+\end{cotbox}
+
+\subsection{COT-04: ``96-dimensional embeddings enable O(1) lookup''}
+
+\begin{cotbox}[Chain]
+\begin{enumerate}
+\item $\zmove = [\zpose \in \mathbb{R}^{64}; \zspec \in \mathbb{R}^{32}]$ via PCA + FFT $\leftarrow$ \texttt{signature.py:build\_move\_signature}
+\item FAISS enables $O(1)$ approximate nearest-neighbor search $\leftarrow$ FAISS documentation
+\item ``Moves of the same type cluster tightly'' --- \textbf{NOT yet validated with real data}
+\end{enumerate}
+
+\textbf{Does NOT prove}: that 64 PCA components capture meaningful variation, that Euclidean distance is optimal, or that embeddings generalize across body sizes.
+\end{cotbox}
+
+\subsection{COT-05: ``Audio timecode is the parent coordinate''}
+
+\begin{cotbox}[Architectural decision]
+\begin{enumerate}
+\item Dancers respond to music, not frame boundaries $\leftarrow$ every practitioner interview
+\item Beats exist at fractional frame positions $\leftarrow$ BeatNet+ produces sub-frame timestamps
+\item Audio-video sync offset $\Delta_{\text{sync}}$ is nonzero for broadcast footage $\leftarrow$ measured 40--200\,ms
+\item Therefore: all measurements indexed by $\tauaudio$, not frame number $\leftarrow$ architectural choice
+\end{enumerate}
+
+\textbf{Does NOT prove}: that $\Delta_{\text{sync}}$ is always measurable, or that BeatNet+ is optimal.
+\end{cotbox}
+
+\subsection{COT-06: ``Angular momentum conservation distinguishes skill''}
+
+\begin{cotbox}[Chain]
+\begin{enumerate}
+\item Ice skater effect: $I(t) \downarrow \Rightarrow \omega(t) \uparrow$ conserving $L(t)$ $\leftarrow$ classical mechanics
+\item Well-executed 1990s show the pattern $\leftarrow$ biomechanics literature on figure skating
+\item BUT: current 3D reconstruction has $\SNR < 4.8$\,dB during rotation $\leftarrow$ COT-02
+\item Therefore: $I(t)$, $L(t)$, $\omega(t)$ measurements during power moves are unreliable
+\end{enumerate}
+
+\textbf{The physics is correct; the measurement is not.}
+\end{cotbox}
+
+\subsection{COT-07: ``The 8D signature captures musical properties''}
+
+\begin{cotbox}[Validation]
+\begin{enumerate}
+\item Each dimension has musicological justification (rhythm/timbral/physical layers) $\leftarrow$ \S\ref{subsec:audio-8d}
+\item MATLAB engine implements each dimension independently $\leftarrow$ 8 compute functions
+\item Go implementation produces equivalent results $\leftarrow$ cross-validated
+\item Interactive validation exists $\leftarrow$ lua-breaking section 3.3
+\end{enumerate}
+
+\textbf{Does NOT prove}: that these 8 dimensions are the optimal set, that uniform weights are optimal, or that the hotness threshold correctly identifies perceptually ``hot'' moments.
+\end{cotbox}
+
+\subsection{COT-08: ``BRACE ground truth is valid''}
+
+\begin{cotbox}[Dependency]
+\begin{enumerate}
+\item BRACE (ECCV 2022) provides segment annotations for Red Bull BC One footage
+\item All $\mucoeff$ experiments use BRACE annotations
+\item If BRACE has labeling bias, so do our results
+\item No alternative ground truth exists
+\end{enumerate}
+
+\textbf{Does NOT prove}: that BRACE annotations are error-free, or that results generalize beyond Red Bull BC One footage.
+\end{cotbox}
+
+\subsection{COT-09: ``The score is vector-valued, never collapsed''}
+
+\begin{cotbox}[Design principle]
+Two dancers with the same total score can have completely different profiles. Collapsing to one number destroys information. TRIVIUM preserves the vector $\R = [\mucoeff,\ S,\ A_{\text{cov}},\ E_k,\ F,\ \taustar]^T$.
+
+\textbf{Does NOT prove}: that these 6 components are sufficient, or that they are uncorrelated ($\mucoeff$ and $S$ are likely correlated).
+\end{cotbox}

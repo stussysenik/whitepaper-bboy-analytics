@@ -1,0 +1,57 @@
+\section{Technical Architecture --- The Pipeline}\label{sec:architecture}
+
+\begin{quote}
+``The pipeline is the product.''
+\end{quote}
+
+\subsection{Architecture Philosophy}
+
+Every component must justify its existence against three tests:
+\begin{enumerate}[nosep]
+\item \textbf{Does it serve the community?} (not just researchers)
+\item \textbf{Does it work at cypher scale?} (iPhone on the floor, not a mocap lab)
+\item \textbf{Is it the simplest thing that could work?} (no speculative complexity)
+\end{enumerate}
+
+\subsection{The Canonical Pipeline}
+
+\begin{center}
+\small
+\begin{tabular}{clp{6.5cm}c}
+\toprule
+\textbf{Step} & \textbf{Layer} & \textbf{What} & \textbf{Speed} \\
+\midrule
+0 & Capture & iPhone / GoPro / Broadcast & --- \\
+1 & Segmentation & SAM 3: ``breakdancer'' text prompt & $\sim$50ms/fr \\
+2 & Tracking & CoTracker3: dense point tracking through occlusion & $\sim$30ms/fr \\
+3 & 2D Pose & Sapiens 1B (offline) / RTMPose-x (realtime) & varies \\
+4 & 3D Reconstruction & JOSH3 (175mm) / GVHMR (274mm, 5100 FPS) & varies \\
+5 & Clip Assembly & joints\_3d.npy + valid\_mask + track\_ids & CPU \\
+6 & Audio & 8D hotness engine + BeatNet+ & CPU \\
+7 & Cross-Correlation & $\Mmove(t) \otimes \Hhot(t+\tau) \to \mucoeff$ & CPU \\
+8 & TRIVIUM Scoring & Body / Soul / Mind & CPU \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Pipeline note}: All scoring runs on CPU. Only step 4 requires GPU.
+
+\begin{limitbox}[Honest Limit: Power Moves]
+Neither JOSH3 nor GVHMR handles inversions. Headspins, windmills, flares produce degraded output. This is the unsolved problem---not a footnote, a hard constraint.
+\end{limitbox}
+
+\subsection{Capture Tiers}
+
+\begin{center}
+\begin{tabular}{lp{2.8cm}p{2.8cm}p{2.8cm}}
+\toprule
+& \textbf{Tier 1: iPhone} & \textbf{Tier 2: Event Rig} & \textbf{Tier 3: Broadcast} \\
+\midrule
+Hardware & iPhone on tripod & $2\times$ GoPro + GH5 & $4{+}$ cameras \\
+Resolution & 1080p @ 120fps & 1080p @ 120fps & 1080p @ 60fps+ \\
+Cost & \$0 additional & \$4,300 & \$8,000+ \\
+Best for & Toprock, footwork, freezes & Most scenarios & Full cypher \\
+Limitation & Power moves may need cropping & Manual sync & Complex pipeline \\
+\bottomrule
+\end{tabular}
+\end{center}

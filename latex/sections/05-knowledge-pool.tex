@@ -1,0 +1,39 @@
+\section{Knowledge Pool --- Community Architecture}\label{sec:knowledge-pool}
+
+\subsection{Move Embeddings and Similarity}
+
+Each move in the pool is a 96-dimensional vector $\zmove \in \mathbb{R}^{96}$:
+\begin{equation}
+\zmove = \begin{bmatrix} \zpose \in \mathbb{R}^{64} \\ \zspec \in \mathbb{R}^{32} \end{bmatrix}
+\end{equation}
+
+Nearest-neighbor lookup uses cosine similarity:
+\begin{equation}
+\text{sim}({\zmove}_1, {\zmove}_2) = \frac{{\zmove}_1 \cdot {\zmove}_2}{\|{\zmove}_1\| \cdot \|{\zmove}_2\|}
+\end{equation}
+
+Backed by FAISS for $O(1)$ approximate lookup across a global vocabulary.
+
+\subsection{Transition Graphs}
+
+The transition graph $G = (V, E, W)$ encodes strategic vocabulary:
+\begin{itemize}[nosep]
+\item Vertices $V$ = move types (windmill, headspin, freeze, etc.)
+\item Edges $E$ = observed transitions between moves
+\item Weights $W$ = transition frequencies
+\end{itemize}
+
+Graph entropy $H(G)$ measures strategic unpredictability. Two dancers with identical $\mucoeff$ but different $H(G)$ have fundamentally different approaches.
+
+\subsection{Community Governance}
+
+\begin{enumerate}[nosep]
+\item \textbf{Opt-in}: Every move signature belongs to the dancer who created it
+\item \textbf{Searchable}: 96-dim embeddings enable instant lookup across global vocabulary
+\item \textbf{Preservable}: Transition graphs encode strategic knowledge that stays in bodies otherwise
+\item \textbf{Governed}: Community members control visibility. BreakDex is the dictionary layer, not the owner.
+\end{enumerate}
+
+\begin{insightbox}[Why this matters]
+Breaking was born in the South Bronx in the 1970s as a response to systemic erasure. Any technical system that touches this art form must center the community that created it---or it becomes another instrument of extraction.
+\end{insightbox}

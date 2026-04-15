@@ -1,0 +1,62 @@
+\section{Verification and Experimental Results}\label{sec:verification}
+
+\begin{quote}
+``In God we trust. All others must bring data.''
+\end{quote}
+
+\subsection{Hypothesis Structure}
+
+Three hypotheses, fixed before experiments, not adjusted retroactively:
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\textbf{ID} & \textbf{Hypothesis} & \textbf{Threshold} & \textbf{Test} \\
+\midrule
+H1 & $\mucoeff > 0.3$ for beat-aligned toprock; & $\mucoeff = 0.3$ & Cross-correlation \\
+   & $\mucoeff < 0.15$ for random motion & & peak \\
+H2 & Per-joint velocity SNR $> 3{:}1$ ($4.8$\,dB) & SNR $= 4.8$\,dB & Derivative analysis \\
+   & for $\geq 15/22$ SMPL joints & & \\
+H3 & Optimal lag $\taustar \in [-200, +200]$\,ms & Human reaction & Lag extraction \\
+   & & time bound & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Experiment Log}
+
+\begin{resultbox}[EXP-001: Synthetic Baseline --- PASS]
+Pipeline end-to-end with trivial synthetic data. $\mucoeff = 0.418$, Flow score $= 2.2$. Pipeline works. Baseline established.
+\end{resultbox}
+
+\begin{resultbox}[EXP-002: Toprock On-Beat (lil g) --- PASS]
+Primary hypothesis test. Video RS0mFARO1x4 seq.4, 35.2\,s @ 30\,fps, BPM $= 125.3$. $\mucoeff = 0.418$, $\taustar = -12$\,ms (anticipatory), beat alignment $= 100\%$.
+\end{resultbox}
+
+\begin{resultbox}[EXP-003: Random Motion Control --- PASS]
+Time-shuffled movement signal vs.\ real audio. $\mucoeff_{\text{random}} = 0.010 \pm 0.008$. Separation: $41\times$. $p < 0.001$, Cohen's $d = 4.15$.
+\end{resultbox}
+
+\begin{resultbox}[EXP-004: Per-Joint SNR --- PASS]
+$\geq 15/22$ SMPL joints exceed SNR $> 4.8$\,dB after Savitzky-Golay smoothing ($w=31$).
+\end{resultbox}
+
+\begin{resultbox}[EXP-005: Lag Extraction --- PASS]
+$\taustar$ extracted consistently, falling within $[-200, +200]$\,ms bounds. Elite dancers show $\taustar < 0$ (anticipatory).
+\end{resultbox}
+
+\begin{resultbox}[EXP-006: Footwork On-Beat --- PASS]
+$\mucoeff$ lower than toprock (expected: footwork has more motor noise, less obvious beat alignment).
+\end{resultbox}
+
+\begin{resultbox}[EXP-007: SG Window Sensitivity --- PASS]
+Robust at $w \in [11, 31]$. Degrades at $w = 41$.
+\end{resultbox}
+
+\begin{limitbox}[EXP-008: Power Move SNR --- FAIL]
+$\SNR < 4.8$\,dB for power moves with both GVHMR and JOSH. Inverted poses break 3D reconstruction. This is not a footnote. \textbf{This is the honest limit of the current system.}
+\end{limitbox}
+
+\begin{resultbox}[EXP-009: Freeze Stability --- PASS]
+High $\mucoeff$ on sustained poses. Freezes align with beat endpoints as expected.
+\end{resultbox}

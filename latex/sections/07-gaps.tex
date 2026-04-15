@@ -1,0 +1,59 @@
+\section{Honest Gaps, Failure Modes, and Unvalidated Claims}\label{sec:gaps}
+
+\subsection{G-01: Power Moves Are Unsolvable with Current Vision}
+
+3D reconstruction produces $\SNR < 4.8$\,dB for inverted/rotating poses. Headspins, windmills, 1990s produce degraded joint estimates. The ice skater effect ($I \downarrow, \omega \uparrow, L \approx \text{const}$) is biomechanically correct but currently unmeasurable.
+
+\textbf{Paths forward}: Multi-view reconstruction, IMU-based tracking, CoT-Pose decomposition, AddBiomechanics validation. \textbf{None implemented.}
+
+\subsection{G-02: Multi-Dancer Overlap Breaks the Pipeline}
+
+SAM 3 segments ``a breakdancer'' but cannot distinguish bboy A from bboy B in the same cypher. 3D reconstruction requires single-person input. \textbf{Workaround}: manual segmentation. Not scalable.
+
+\subsection{G-03: Low-Quality Audio Degrades the 8D Signature}
+
+At 128\,kbps (typical YouTube), spectral detail in $D_5$--$D_7$ is attenuated. Hotness scores compress toward the mean, reducing $\mucoeff$ discrimination. Graceful degradation, not failure---but unquantified.
+
+\subsection{G-04: Style Bias in $\mucoeff$}
+
+$\mucoeff$ rewards consistent BPM-aligned movement. Dancers who deliberately syncopate or dance between beats may score lower than their skill warrants. $\taustar$ partially addresses this but does not capture the \emph{quality} of being off-beat.
+
+\subsection{G-05: BRACE Dataset Limitations}
+
+BRACE (ECCV 2022) is the only labeled breaking dataset. All experiments depend on it. Limitations: Red Bull BC One footage only (elite, specific genre), no inter-annotator agreement for all segment types, no ground-truth for musicality.
+
+\subsection{G-06: No End-to-End Integration}
+
+\begin{center}
+\centering
+\begin{tabular}{llc}
+\toprule
+\textbf{Component} & \textbf{Working Code In} & \textbf{Integrated?} \\
+\midrule
+8D Audio Features & MATLAB playground, artist-os-audio & Standalone \\
+$\mucoeff$ Cross-Correlation & lua-breaking, bboy-analytics & Standalone \\
+Physics (COM, rotation) & lua-breaking, breaking-flashcards & Standalone \\
+2D Pose & breaking-flashcards (MediaPipe) & Standalone \\
+Move Knowledge Pool & breakdex-flutter (Drift DB) & Standalone \\
+3D Pose & breakdex-flutter (CoreML stubs) & Stub only \\
+TRIVIUM Scoring & breakdex-tauri (SPEC.md) & Spec only \\
+\textbf{End-to-end} & --- & \textbf{Not wired} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{G-07: SG Window Sensitivity Creates a Tension}
+
+$w=11$ gives $\mucoeff=0.649$ but $91.3\%$ beat alignment. $w=31$ gives $\mucoeff=0.380$ but $23.2\%$ beat alignment. The choice of smoothing parameter affects both $\mucoeff$ magnitude and beat resolution. This is a hyperparameter, not a law of nature.
+
+\subsection{G-08: $\mucoeff$ and $S$ Are Likely Correlated}
+
+Both derive from the cross-correlation function $C(\tau)$. High $\mucoeff$ implies a strong peak; $S$ measures whether that peak persists. If $r > 0.8$, including both in TRIVIUM's Soul dimension effectively double-counts the same information. \textbf{Not yet computed.}
+
+\subsection{G-09: The Hotness Threshold Is Arbitrary}
+
+$H > \bar{H} + \sigma_H$ selects the top $\sim$16\% by a Gaussian assumption. The distribution of $H(t)$ is not necessarily Gaussian. Some songs have flat energy (no ``hot'' moments); others are uniformly hot. Alternative approaches (adaptive thresholding, beat-anchored hotness, practitioner-labeled peaks) are not yet tested.
+
+\subsection{G-10: Validated on 3 Dancers}
+
+All $\mucoeff$ experiments use three Red Bull BC One dancers: lil g, Neguin, Morris. These are elite practitioners. We do not know how $\mucoeff$ performs on intermediate/beginner dancers, across dance styles, or on non-hip-hop genres. The $41\times$ separation is robust; the absolute value $\mucoeff = 0.425 \pm 0.081$ is specific to elite male breaking on funk/breakbeat music.

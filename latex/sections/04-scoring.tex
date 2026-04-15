@@ -1,0 +1,106 @@
+\section{Scoring --- The TRIVIUM Framework}\label{sec:scoring}
+
+\begin{quote}
+``You can't judge soul with a ruler. But you can measure whether the body heard the music.''
+\end{quote}
+
+\subsection{Why Not a Single Score?}
+
+Two dancers can have the same total score with completely different profiles:
+
+\begin{center}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+& $\mucoeff$ & Coverage & Energy & Flow \\
+\midrule
+A (power specialist) & 0.22 & 0.8\,m$^2$ & High & Low \\
+B (musicality spec.) & 0.65 & 0.3\,m$^2$ & Medium & High \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{TRIVIUM: Body / Soul / Mind}
+
+\subsubsection{Body (40\%) --- Technical Execution}
+
+\begin{center}
+\centering
+\begin{tabular}{lcp{5cm}}
+\toprule
+\textbf{Metric} & \textbf{Weight} & \textbf{What It Measures} \\
+\midrule
+Kinetic energy $E_k$ & 0.30 & Physical work produced \\
+Spatial coverage $A$ & 0.25 & Floor/circle usage \\
+Derivative SNR & 0.20 & Movement cleanliness \\
+Segment quality & 0.25 & Freeze stability, power consistency, footwork speed \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{Soul (35\%) --- Musicality}
+
+\begin{center}
+\centering
+\begin{tabular}{lcp{5cm}}
+\toprule
+\textbf{Metric} & \textbf{Weight} & \textbf{What It Measures} \\
+\midrule
+$\mucoeff$ (coefficient) & 0.40 & Movement-audio alignment \\
+$S$ (stability) & 0.25 & Sustained vs.\ bursty musicality \\
+$\taustar$ (lag) & 0.20 & Anticipation vs.\ reaction \\
+Beat utilization & 0.15 & Fraction of hot moments the dancer hits \\
+\bottomrule
+\end{tabular}
+
+\begin{insightbox}[The Soul score is the innovation]
+Nobody else computes this. It formalizes what every practitioner evaluates intuitively: \emph{did the dancer hear the music and respond?}
+\end{insightbox}
+
+\subsubsection{Mind (25\%) --- Composition \& Strategy}
+
+\begin{center}
+\centering
+\begin{tabular}{lcp{5cm}}
+\toprule
+\textbf{Metric} & \textbf{Weight} & \textbf{What It Measures} \\
+\midrule
+Flow score $F$ & 0.30 & Transition smoothness \\
+Vocabulary diversity & 0.25 & Distinct move types \\
+Transition graph entropy & 0.25 & Strategic unpredictability \\
+Energy arc shape & 0.20 & Build $\to$ peak $\to$ resolution \\
+\bottomrule
+\end{tabular}
+
+The transition graph is a directed graph $G = (V, E)$ where vertices are move types and edges are observed transitions. Entropy:
+\begin{equation}
+H(G) = -\sum_{v \in V} p(v) \sum_{w} p(w|v) \log_2 p(w|v)
+\end{equation}
+High entropy = unpredictable = strategically interesting.
+
+\subsection{Segment-Aware Scoring}
+
+BRACE (ECCV 2022) provides ground-truth segment annotations:
+
+\begin{center}
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Segment} & \textbf{BRACE label} & \textbf{Scoring emphasis} \\
+\midrule
+Toprock & \texttt{toprock} & Soul (groove), Body (consistency) \\
+Drop/entry & \texttt{transition} & Mind (surprise), Body (control) \\
+Footwork & \texttt{footwork} & Body (speed), Soul (syncopation) \\
+Power move & \texttt{powermove} & Body (rotation), Mind (difficulty) \\
+Freeze & \texttt{freeze} & Body (stability), Soul (timing) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The Composite Round Score}
+
+\begin{equation}
+\R = \begin{bmatrix} \mucoeff \\ S \\ A_{\text{coverage}} \\ E_k \\ F \\ \taustar \end{bmatrix}
+\end{equation}
+
+Each component is independently interpretable. No component is collapsed into a ``total score.''
