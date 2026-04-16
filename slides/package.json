@@ -4,13 +4,19 @@
   "private": true,
   "scripts": {
     "dev": "slidev --port 3030",
+    "dev:light": "slidev slides-light.md --port 3031",
     "build": "slidev build",
-    "export": "slidev export"
+    "build:light": "slidev build slides-light.md",
+    "export": "slidev export",
+    "export:light": "slidev export slides-light.md"
   },
   "dependencies": {
     "@slidev/cli": "^51.0.0",
     "@slidev/theme-default": "latest",
     "@slidev/theme-seriph": "latest",
     "slidev-theme-dracula": "latest"
+  },
+  "devDependencies": {
+    "playwright-chromium": "^1.59.1"
   }
 }

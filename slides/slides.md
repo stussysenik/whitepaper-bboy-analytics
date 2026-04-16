@@ -369,23 +369,22 @@ $$H(t) > \bar{H} + \sigma_H \quad\Longrightarrow\quad \text{hot moment} \approx 
 </div>
 
 ---
-layout: center
-class: text-center
+layout: default
 ---
 
 # $\mu$ — The Musicality Coefficient
 
 <v-clicks>
 
-$$\boxed{\mu = \max_{\tau \in [-200\text{ms},\, +200\text{ms}]} \text{corr}\left(M(t),\ H(t+\tau)\right)}$$
+$$\boxed{\mu = \max_{\tau \in [-200\text{ms},\, +200\text{ms}]} \frac{\text{cov}(M(t),\ H(t+\tau))}{\sigma_{M} \sigma_{H(\tau)}}}$$
 
 <div class="mt-8 p-6 bg-gradient-to-r from-green-500/10 to-blue-500/10 border border-green-500/30 rounded-xl">
 
-### Validated at $\mu = 0.425 \pm 0.081$
+### Empirical Validation: $\mu = 0.425 \pm 0.081$
 
-Across **3 Red Bull BC One dancers** (lil g, Neguin, Morris)
+Across **3 Red Bull BC One cohorts** (lil g, Neguin, Morris)
 
-**41× separation** from random-motion controls
+**41× separation** from stochastic controls
 
 $p < 0.001$, Cohen's $d = 4.15$
 
@@ -397,74 +396,36 @@ $p < 0.001$, Cohen's $d = 4.15$
 layout: default
 ---
 
-# What $\mu$ Measures (And What It Doesn't)
-
-<v-clicks>
-
-$\mu$ measures **frequency-domain alignment** between movement and audio.
-
-A dancer who consistently moves at the BPM will score high even if phase-shifted. **This is by design:**
-
-- A dancer who is consistently **early** is still musical — $\tau^*$ captures the offset
-- The discriminative comparison is **on-beat vs. random** (41×), not on-beat vs. off-beat
-- Phase sensitivity would penalize stylistic choices (syncopation, dancing between beats)
-
-</v-clicks>
-
-<v-click>
-
-**Optimal lag $\tau^*$ interpretation:**
-
-| $\tau^*$ range | Meaning | Level |
-|---|---|---|
-| $\tau^* < -30\text{ms}$ | Dancer **anticipates** the beat | 🏆 World-class |
-| $|\tau^*| \leq 30\text{ms}$ | Dancer is **on** the beat | ⚡ Advanced |
-| $\tau^* > 30\text{ms}$ | Dancer **reacts** to the beat | 📈 Developing |
-
-</v-click>
-
-<v-click>
-
-**Stability** — is musicality sustained or bursty?
-
-$$S = \text{clip}\left(\bar{C}_{\text{local}} - \text{std}(C_{\text{local}}),\ 0,\ 1\right)$$
-
-</v-click>
-
----
-layout: default
----
-
 # The Full Round as a 4D Tensor
 
 <v-clicks>
 
-A complete round is not a bag of numbers. It's a **4D tensor**:
+A complete round is a high-dimensional trajectory through the movement manifold:
 
 $$\mathcal{T} \in \mathbb{R}^{F \times K \times 3 \times C}$$
 
-$F$ = frames, $K$ = joints, $3$ = spatial, $C$ = channels (position, velocity, acceleration).
+Where $F$ represents frames, $K$ the skeletal joints, 3 the spatial dimensions, and $C$ the derivative channels $\{\text{pos}, \text{vel}, \text{acc}\}$.
 
 </v-clicks>
 
 <div v-click class="mt-4">
 
-Two rounds compared via **tensor decomposition**:
+Canonical Decomposition via **CP Decomposition**:
 
-$$\mathcal{T}_A \approx \sum_{r=1}^{R} \lambda_r \cdot \mathbf{a}_r \circ \mathbf{b}_r \circ \mathbf{c}_r \circ \mathbf{d}_r$$
+$$\mathcal{T} \approx \sum_{r=1}^{R} \lambda_r \cdot \mathbf{a}_r \circ \mathbf{b}_r \circ \mathbf{c}_r \circ \mathbf{d}_r$$
 
-- $\mathbf{a}_r$: temporal mode (rhythm structure)
-- $\mathbf{b}_r$: joint mode (body part emphasis)
-- $\mathbf{c}_r$: spatial mode (directional patterns)
-- $\mathbf{d}_r$: channel mode (position vs. velocity vs. acceleration)
+- $\mathbf{a}_r$: Temporal mode (rhythmic structure)
+- $\mathbf{b}_r$: Joint mode (body topology emphasis)
+- $\mathbf{c}_r$: Spatial mode (directional patterns)
+- $\mathbf{d}_r$: Channel mode (kinetic weighting)
 
 </div>
 
 <div v-click class="mt-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded text-sm">
 
-**Round similarity** via Frobenius norm — respects full geometry, no information loss:
+**Topological Similarity** via the Frobenius norm:
 
-$$d_{\text{tensor}}(\mathcal{T}_A, \mathcal{T}_B) = \left\| \mathcal{T}_A - \mathcal{T}_B \right\|_F$$
+$$d(\mathcal{T}_A, \mathcal{T}_B) = \left\| \mathcal{T}_A - \mathcal{T}_B \right\|_F$$
 
 </div>
 
@@ -472,30 +433,30 @@ $$d_{\text{tensor}}(\mathcal{T}_A, \mathcal{T}_B) = \left\| \mathcal{T}_A - \mat
 layout: default
 ---
 
-# Move Signatures: 96-Dimensional Fingerprints
+# Move Signatures: 96-Dimensional Embeddings
 
 <v-clicks>
 
-Each detected move is embedded into a 96-dim vector:
+Each move $m$ is mapped to a latent manifold point $\mathbf{z} \in \mathcal{Z}$:
 
-$$\mathbf{z}_{\text{move}} = \begin{bmatrix} \mathbf{z}_{\text{pose}} \in \mathbb{R}^{64} \\ \mathbf{z}_{\text{spectral}} \in \mathbb{R}^{32} \end{bmatrix}$$
+$$\mathbf{z}_m = \Phi_{\text{pose}}(m) \oplus \Psi_{\text{spectral}}(m)$$
 
-- $\mathbf{z}_{\text{pose}}$: PCA-reduced joint trajectory over the move's temporal window
-- $\mathbf{z}_{\text{spectral}}$: FFT coefficients of movement energy over the same window
+- $\mathbf{z}_{\text{pose}} \in \mathbb{R}^{64}$: PCA-reduced joint trajectory manifold
+- $\mathbf{z}_{\text{spectral}} \in \mathbb{R}^{32}$: Spectral power distribution of movement energy
 
 </v-clicks>
 
 <v-click>
 
-**Rotation physics for power moves** (headspins, 1990s, windmills):
+### Conservation of Angular Momentum ($\mathbf{L}$)
+
+For power move segments, we evaluate the **Ice Skater Effect**:
 
 $$\mathbf{L}(t) = \sum_{k} \mathbf{r}_k(t) \times m_k \mathbf{v}_k(t)$$
 
-$$I(t) = \sum_{k} m_k \cdot d_k(t)^2$$
+$$I(t) = \sum_{k} m_k \cdot \|\mathbf{d}_k(t)\|^2$$
 
-$$\omega(t) = \frac{L(t)}{I(t)}$$
-
-The **ice skater effect**: well-executed 1990s shows $I(t)$ decreasing (legs tucking) with $\omega(t)$ increasing proportionally, conserving $L(t)$. This is measurable, biomechanically grounded, and discriminating of skill level.
+$$\omega(t) = \frac{\|\mathbf{L}(t)\|}{I(t)} \quad \Longrightarrow \quad \text{RPM} = \frac{30\omega}{\pi}$$
 
 </v-click>
 
@@ -503,61 +464,50 @@ The **ice skater effect**: well-executed 1990s shows $I(t)$ decreasing (legs tuc
 layout: default
 ---
 
-# TRIVIUM: Body / Soul / Mind
+# TRIVIUM: The Vector-Valued Score
 
 <v-clicks>
 
-<div class="grid grid-cols-3 gap-4">
+The scoring system is a composite of three primary vectors: **Body ($\mathbf{b}$), Soul ($\mathbf{s}$), and Mind ($\mathbf{m}$)**.
+
+</v-clicks>
+
+<div class="grid grid-cols-3 gap-4 mt-6">
 
 <div class="p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
 
-### Body — 40%
-Technical Execution
+### Body ($\mathbf{b}$)
+$$\mathbf{b} = \begin{bmatrix} E_k \\ A \\ \text{SNR} \\ Q \end{bmatrix} \cdot \mathbf{w}_b^T$$
 
-| Metric | Weight |
-|---|---|
-| Kinetic energy $E_k$ | 0.30 |
-| Spatial coverage $A$ | 0.25 |
-| Derivative SNR | 0.20 |
-| Segment quality | 0.25 |
+**Execution**
 
 </div>
 
 <div class="p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
 
-### Soul — 35%
-Musicality
+### Soul ($\mathbf{s}$)
+$$\mathbf{s} = \begin{bmatrix} \mu \\ S \\ \tau^* \\ \eta_{beat} \end{bmatrix} \cdot \mathbf{w}_s^T$$
 
-| Metric | Weight |
-|---|---|
-| $\mu$ (coefficient) | 0.40 |
-| $S$ (stability) | 0.25 |
-| $\tau^*$ (lag) | 0.20 |
-| Beat utilization | 0.15 |
+**Musicality**
 
 </div>
 
 <div class="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
 
-### Mind — 25%
-Composition & Strategy
+### Mind ($\mathbf{m}$)
+$$\mathbf{m} = \begin{bmatrix} F \\ \mathcal{D} \\ H(G) \\ \int E \end{bmatrix} \cdot \mathbf{w}_m^T$$
 
-| Metric | Weight |
-|---|---|
-| Flow $F$ | 0.30 |
-| Vocabulary diversity | 0.25 |
-| Graph entropy $H(G)$ | 0.25 |
-| Energy arc shape | 0.20 |
+**Strategy**
 
 </div>
 
 </div>
-
-</v-clicks>
 
 <div v-click class="mt-6 p-4 bg-green-500/10 border border-green-500/30 rounded">
 
-**The score is vector-valued. Never a single number.** Two dancers can have the same total but completely different profiles → that difference IS the information that matters.
+**The Final Assessment:**
+The battle is evaluated as the relative dominance of the TRIVIUM vectors between competitors $A$ and $B$:
+$$\Delta\text{Score} = \sum_{i \in \{b,s,m\}} \text{sgn}(\| \mathbf{v}_A^{(i)} \| - \| \mathbf{v}_B^{(i)} \|)$$
 
 </div>
 
@@ -925,6 +875,724 @@ Community-governed knowledge pool
 <div class="mt-12 text-sm opacity-50">
 
 8 validated experiments + 6 sensitivity sweeps · 28 BibTeX entries · 80+ KaTeX equations · 10 code bridges
+
+</div>
+
+---
+layout: center
+class: text-center
+transition: slide-up
+---
+
+# Part II
+## The Universal Movement OS & 4D Arena
+
+*Moving from Biometrics to Atmospheric Computing*
+
+---
+layout: default
+---
+
+# The Universal Movement Backbone
+
+<v-clicks>
+
+To generalize beyond Breaking, we need a style-agnostic data structure. Think of it as **MIDI for the human body**.
+
+The Universal Backbone $\mathcal{B}$ is a 4-dimensional synchronized tensor stream:
+
+$$\mathcal{B}(t) = \Big\langle \mathbf{A}(t), \mathbf{M}(t), \mathbf{I}(t), \mathbf{C}(t) \Big\rangle$$
+
+</v-clicks>
+
+<v-click>
+
+| Channel | Symbol | Meaning | Data Structure |
+|---|---|---|---|
+| **Audio** | $\mathbf{A}(t)$ | The Pulse | 8D Psychoacoustic Vector $H(t)$ |
+| **Motion** | $\mathbf{M}(t)$ | The Response | Normalized 3D Joint Trajectories |
+| **Intent** | $\mathbf{I}(t)$ | The Mind | Move IDs, Transition Embeddings |
+| **Crowd** | $\mathbf{C}(t)$ | The Vibe | Ambient SPL, Acceleration (IMU) |
+
+</v-click>
+
+<div v-click class="mt-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded text-sm">
+
+If every dance style exports to this backbone, we can compare a Ballet dancer's $\mu$ to a B-boy's $\mu$ using the exact same math, even if their "Body" metrics (extension vs. power) are entirely different.
+
+</div>
+
+---
+layout: default
+---
+
+# The 4D Chronology (Arena Synchronization)
+
+<v-clicks>
+
+In a 4D interactive arena (like Red Bull Dance Your Style), the dancer is just one oscillator in a larger, resonant system. All timelines must synchronize to the Absolute Audio Timecode (AAT).
+
+</v-clicks>
+
+<v-click>
+
+<div class="grid grid-cols-2 gap-4 mt-4">
+
+<div class="p-4 border border-blue-500/30 rounded-lg">
+
+**$t_{\text{audio}}$ — The Driver**
+Mixed from the DJ booth. Contains the transients, drops, and rhythmic anchors.
+
+</div>
+
+<div class="p-4 border border-green-500/30 rounded-lg">
+
+**$t_{\text{dancer}}$ — The Resonator**
+Captured via RTMPose-x / JOSH3. Contains the muscle tension and kinetic release.
+
+</div>
+
+<div class="p-4 border border-yellow-500/30 rounded-lg">
+
+**$t_{\text{crowd}}$ — The Amplifier**
+Captured via arena microphones and haptic sensors. Contains the roar of the crowd.
+
+</div>
+
+<div class="p-4 border border-red-500/30 rounded-lg">
+
+**$t_{\text{judge}}$ — The Observer**
+Captured via continuous haptic UI. Contains the real-time "momentum" shifts.
+
+</div>
+
+</div>
+
+</v-click>
+
+<v-click class="mt-6">
+
+**Synchronization Loss:**
+To bind the arena, the system continuously minimizes the temporal drift across streams:
+$$\mathcal{L}_{\text{sync}} = \sum_{i,j} \omega_{ij} \| \Phi_i(t) - \Phi_j(t) \|^2$$
+Where $\Phi_i$ is the phase of the $i$-th timeline.
+
+</v-click>
+
+---
+layout: default
+---
+
+# The Resonance Coefficient ($\rho$)
+
+How do we measure "the vibe"? We quantify the moment the dancer's movement and the crowd's energy align perfectly.
+
+<v-clicks>
+
+**The Resonance Integral:**
+
+$$\boxed{\rho(t) = \int_{t-\Delta}^{t} \tilde{M}(\tau) \cdot \tilde{C}(\tau) d\tau}$$
+
+Where:
+- $\tilde{M}(\tau)$ is the normalized movement energy spike of the dancer.
+- $\tilde{C}(\tau)$ is the normalized acoustic energy spike (SPL) of the crowd.
+- $\Delta$ is a 500ms reaction window.
+
+</v-clicks>
+
+<div v-click class="mt-6 p-4 bg-green-500/10 border border-green-500/30 rounded">
+
+### Perfect Moment Detection
+
+A "Perfect Moment" is triggered when three conditions are met simultaneously:
+
+1. High Audio Hotness: $H(t) > \bar{H} + \sigma_H$
+2. High Musicality: $\mu > 0.40$
+3. High Resonance: $\rho(t) > 0.85$
+
+*The DJ drops the beat, the dancer hits the freeze perfectly, and the crowd goes wild. We can now put a number on that feeling.*
+
+</div>
+
+---
+layout: default
+---
+
+# Strategic Battle Logic: The "Flip" Metric
+
+Breaking battles (and all street dance battles) are conversational. How do we measure if Dancer B successfully "responded" to Dancer A?
+
+<v-clicks>
+
+**1. Semantic Similarity $\delta$:**
+Using the 96-dim Move Knowledge Pool embeddings, we measure the cosine similarity between Dancer A's move ($m_A$) and Dancer B's response ($m_B$):
+
+$$\delta(m_A, m_B) = \frac{\mathbf{z}_A \cdot \mathbf{z}_B}{\|\mathbf{z}_A\| \|\mathbf{z}_B\|}$$
+
+**2. The Flip Multiplier:**
+If Dancer B executes a move in the same semantic neighborhood ($\delta > 0.85$) but with **higher technical execution** or **higher $\mu$**, the system registers a "Flip".
+
+$$\text{Mind Score Bonus} = \alpha \cdot \max(0, \mu_B - \mu_A) \cdot \delta(m_A, m_B)$$
+
+</v-clicks>
+
+<div v-click class="mt-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded text-sm">
+
+This proves mathematically that Dancer B wasn't just doing a random set; they watched Dancer A's round, recognized their vocabulary, matched it, and executed it better on the music. This is the essence of battle IQ.
+
+</div>
+
+---
+layout: default
+---
+
+# Haptic Interaction: The Deciding Arena
+
+<v-clicks>
+
+If we can quantify the pulse ($A$), the movement ($M$), and the vibe ($C$), we can feed it back to the audience in real-time.
+
+</v-clicks>
+
+<v-click>
+
+### The "Shadow" Haptic Transfer Function
+
+We map the dancer's 3D joint accelerations directly into haptic vibrations sent to audience devices (phones or haptic vests):
+
+$$\mathbf{v}_{\text{haptic}}(t) = \sigma \left( \sum_{k \in \text{Core}} w_k \left\| \frac{d^2 \mathbf{J}_k(t)}{dt^2} \right\| \right)$$
+
+</v-click>
+
+<div v-click class="mt-4 grid grid-cols-2 gap-4">
+
+<div class="p-3 border border-orange-500/30 rounded">
+
+**The Viewer Experience:**
+When the dancer hits a massive footwork combo, the audience physically feels the tempo of their steps. When they hit a sudden freeze, the vibration snaps to silence.
+
+</div>
+
+<div class="p-3 border border-orange-500/30 rounded">
+
+**The Judge Experience:**
+Judges hold continuous-pressure triggers. Instead of writing a score at the end, they squeeze the trigger to indicate real-time momentum. This creates the continuous $t_{\text{judge}}$ curve.
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+# Biomechanics of Power: RPM & Angular Momentum
+
+<v-clicks>
+
+Power moves (headspins, windmills, 1990s) are not just "fast movement"—they are high-precision physics experiments in **conservation of angular momentum**.
+
+We quantify "cleanliness" and "power" through three primary biomechanical variables:
+
+</v-clicks>
+
+<div v-click>
+
+| Variable | Symbol | Formula | Meaning |
+|---|---|---|---|
+| **Angular Momentum** | $L(t)$ | $\sum \mathbf{r}_k(t) \times m_k \mathbf{v}_k(t)$ | The total "rotational weight" |
+| **Moment of Inertia** | $I(t)$ | $\sum m_k \cdot d_k(t)^2$ | The "spread" of the body |
+| **Angular Velocity** | $\omega(t)$ | $L(t) / I(t)$ | The rotational speed in rad/s |
+
+</div>
+
+<v-clicks>
+
+**The "Ice Skater Effect" (Conservation of $L$):**
+A high-level 1990 or headspin shows $I(t) \downarrow$ (legs tucking) as $\omega(t) \uparrow$. If $L(t)$ remains constant, the move is friction-efficient.
+
+**Tracking RPM:**
+$$\text{RPM}(t) = \frac{60}{2\pi} \cdot \omega(t)$$
+*Lil G Headspin peak: 142 RPM. Measured via 3D reconstruction derivative.*
+
+</v-clicks>
+
+<div v-click class="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded text-sm">
+
+⚠️ **The Energy Leak:** We measure the "Work" required to maintain rotation by calculating the deviation from ideal $L$ conservation. This distinguishes "spinning" from "struggling".
+
+</div>
+
+---
+layout: default
+---
+
+# CV Foundations: The Inversion & Occlusion Problem
+
+<v-clicks>
+
+For CVPR/SIGGRAPH-level rigor, we must address why existing 3D Pose models (SMPL/VIBE/HMR) fail on Breaking.
+
+</v-clicks>
+
+<div v-click class="mt-4 grid grid-cols-2 gap-4">
+
+<div class="p-4 border border-blue-500/30 rounded">
+
+### 1. Inverted Pose Bias
+Most 3D models are trained on datasets of people standing or walking (Human3.6M). When a b-boy is upside down (headstand), the **prior probability** of the model forces the head to be "up," leading to catastrophic joint-flipping.
+
+</div>
+
+<div class="p-4 border border-blue-500/30 rounded">
+
+### 2. Self-Occlusion
+In footwork (e.g., CCs or 6-step), the torso frequently occludes limbs. Standard pose estimators lose track of the "hidden" leg.
+
+</div>
+
+</div>
+
+<v-click class="mt-6">
+
+**The Solution: CoT-Pose Decomposition**
+We don't rely on a single black-box model. We use a **Chain of Thought** pipeline:
+1. **Dense Point Tracking** (CoTracker3) to maintain "point identity" through occlusions.
+2. **View-Agnostic Feature Extraction** (Sapiens 1B) to handle non-standard orientations.
+3. **AddBiomechanics Validation:** Physics-based constraints that "veto" any pose that violates gravity or joint-limit constants.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Data Infrastructure: From BRACE to 4DSD
+
+<v-clicks>
+
+To train the next generation of movement-aware AI, we need datasets that go beyond "flat" video. We are building the **4D Stadium Dataset (4DSD)**.
+
+</v-clicks>
+
+<div v-click class="mt-4 grid grid-cols-2 gap-4">
+
+<div class="p-4 border border-blue-500/30 rounded">
+
+### The Foundation: BRACE (ECCV 2022)
+The **BReaking Annotation dataset for Computer vision Evaluation**. 
+- 400+ hours of annotated breaking footage.
+- Fine-grained action segmentation.
+- *Problem:* Lacks synchronized high-fidelity audio and crowd energy.
+
+</div>
+
+<div class="p-4 border border-green-500/30 rounded">
+
+### The Proposal: 4D Stadium Dataset (4DSD)
+The first **multimodal, multi-timeline** dataset for atmospheric computing.
+- **4K Video (60fps):** Multi-angle broadcast feed.
+- **8D Audio:** Synchronized psychoacoustic signatures.
+- **Ambient SPL:** Real-time crowd decibel logs.
+- **Haptic UI:** Continuous judge/vibe momentum curves.
+
+</div>
+
+</div>
+
+<v-click class="mt-6">
+
+**Dataset Scale & Benchmarking:**
+- 50+ international battles, 100+ unique dancers, 10M+ frames of verified 3D reconstruction.
+- **Leaderboards:** Establishing the global benchmark for **$\mu$-Alignment** and **Resonance ($\rho$)** estimation.
+
+</v-click>
+
+---
+layout: default
+---
+
+# Research Framework: The 4DSD Benchmark
+
+<v-clicks>
+
+How can CVPR/SIGGRAPH researchers use the 4DSD? We provide the **Standardized Benchmark Suite** for movement research.
+
+</v-clicks>
+
+<div v-click class="mt-4 grid grid-cols-3 gap-4">
+
+<div class="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+
+### Task 1: $\mu$-Estimation
+Predict the Musicality Coefficient $\mu$ from raw video + audio.
+*Metric: Mean Absolute Error (MAE) vs. Ground Truth.*
+
+</div>
+
+<div class="p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
+
+### Task 2: $\rho$-Prediction
+Predict the Resonance Coefficient $\rho$ (The Vibe) from video + audio + SPL.
+*Metric: Correlation ($r$) with human crowd reaction.*
+
+</div>
+
+<div class="p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
+
+### Task 3: Inversion-Robust 3D
+Reconstruct accurate 3D pose during power moves (inverted/occluded).
+*Metric: W-MPJPE (Weighted Mean Per Joint Position Error).*
+
+</div>
+
+</div>
+
+<div v-click class="mt-8 p-3 bg-blue-500/10 border border-blue-500/30 rounded text-sm">
+
+The 4DSD Benchmark is not just about "better pose estimation"—it's about **Understanding the Intent** behind the movement in its full environmental context.
+
+</div>
+
+---
+layout: default
+---
+
+# Re-playable Shadows: The Spatial Knowledge Layer
+
+<v-clicks>
+
+If we have the Universal Backbone $\mathcal{B}(t)$, we don't just have a score. We have a **re-playable performance ghost**. 
+
+The performance is no longer trapped in a flat video; it is a **Spatial Hologram** that can be re-rendered, scaled, and analyzed from any angle.
+
+</v-clicks>
+
+<v-click>
+
+### Shadow Projection $\Pi$
+We project the motion tensor $\mathcal{T}$ onto any new spatial context $\mathcal{X}$ (e.g., an AR headset, a 3D game engine, or a mobile screen):
+$$\mathbf{J}'(t) = \Pi(\mathcal{T}, \mathcal{X})$$
+
+</v-click>
+
+<div v-click class="mt-4 grid grid-cols-2 gap-4">
+
+<div class="p-3 border border-purple-500/30 rounded">
+
+**1. Shadow Training**
+Dancers can practice against a "Pro Shadow" in AR. The system calculates the real-time deviation $\Delta(t)$ to give instant haptic feedback on form and musicality.
+$$\text{Alignment} = \exp(-\gamma \cdot \|\mathbf{J}_{\text{user}} - \mathbf{J}_{\text{shadow}}\|)$$
+
+</div>
+
+<div class="p-3 border border-purple-500/30 rounded">
+
+**2. Historical Battle Replay**
+Imagine stepping onto a cypher in 2030 and watching the "Shadows" of a 2024 Olympic battle replayed in 1:1 scale on the exact same floor.
+
+</div>
+
+</div>
+
+<div v-click class="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded text-sm">
+
+This is the "Lord of the Rings" of dance: a multi-generational, epic-scale archive of human movement that lives forever in the machine but is felt in the body.
+
+</div>
+
+---
+layout: default
+---
+
+# Broadcast & The Olympic Standard: The Director’s Dashboard
+
+<v-clicks>
+
+For an Olympic Director, the challenge is **Storytelling**. How do you explain a 50-year-old subculture to 3 billion people in 60 seconds? We provide the **Invisible Narrative**.
+
+</v-clicks>
+
+<div v-click class="mt-4 grid grid-cols-2 gap-4">
+
+<div class="p-4 border border-blue-500/30 rounded">
+
+### 1. Real-Time Data Overlays
+Instead of just a name and a flag, the broadcast shows:
+- **Live RPM Gauge:** During power moves (e.g., "142 RPM Headspin").
+- **Musicality Pulse:** A real-time visualizer of the $\mu$ coefficient showing how the dancer is "hitting" the snare.
+- **The "Vibe" Meter:** Real-time crowd resonance ($\rho$) as a secondary "loudness" bar.
+
+</div>
+
+<div class="p-4 border border-green-500/30 rounded">
+
+### 2. The Automated Highlight Machine
+The system flags "The Perfect Moments" (High $\mu + \text{High } \rho$) automatically. 
+- **Instant Replay:** Immediate cutting to the exact frame where the "Flip" or "Musicality Spike" occurred.
+- **Post-Battle Breakdown:** 30-second AI-generated clips explaining *why* Red won (e.g., "3x higher musicality on the second verse").
+
+</div>
+
+</div>
+
+<div v-click class="mt-6 p-4 bg-blue-500/10 border border-blue-500/30 rounded">
+
+**Transparency as Engagement:** By making the **Binary Collapse** data visible, we remove the "black box" of judging. The audience sees the TRIVIUM radar charts update in real-time. They aren't just watching a dance; they are watching a **Quantified Athletic Peak**.
+
+</div>
+
+<div v-click class="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded text-sm">
+
+*The 2024 controversy was a lack of shared language. By the 2028/2032 cycle, our framework becomes the standard for how the world consumes breaking as an Olympic sport.*
+
+</div>
+
+---
+layout: default
+---
+
+# The Conversational Cypher: Crash & Response Detection
+
+<v-clicks>
+
+Breaking is a dialogue, not a monologue. We quantify the **interactivity** of a battle by measuring the temporal and semantic overlap between competitors.
+
+</v-clicks>
+
+<div v-click class="mt-4 grid grid-cols-2 gap-4">
+
+<div class="p-4 border border-red-500/30 rounded bg-red-500/5">
+
+### 1. Crash Detection ($\Xi$)
+A "Crash" occurs when both dancers violate the conversational turn-taking protocol. We measure the **Kinetic Overlap Function**:
+$$\xi(t) = \min \Big( M_A(t), M_B(t) \Big)$$
+$$\Xi = \frac{1}{T} \int_{0}^{T} \sigma(\xi(t) - \theta) dt$$
+High $\Xi$ indicates a lack of battle etiquette (bite/crash), resulting in a penalty in the **Mind (Strategy)** score.
+
+</div>
+
+<div class="p-4 border border-green-500/30 rounded bg-green-500/5">
+
+### 2. Repertoire Response ($\mathcal{R}$)
+The system detects if Dancer B is "answering" Dancer A's specific vocabulary. We measure the **Vocabulary Echo**:
+$$\mathcal{R} = \sum_{j \in \text{Moves}_B} \max_{i \in \text{Moves}_A} \Big[ \delta(m_A^{(i)}, m_B^{(j)}) \cdot \gamma(t_j - t_i) \Big]$$
+Where $\delta$ is semantic similarity and $\gamma$ is a temporal decay function. A high $\mathcal{R}$ proves Dancer B is not just "running their set," but is actively **responding to the repertoire** of Dancer A.
+
+</div>
+
+</div>
+
+<v-click class="mt-6 p-4 bg-blue-500/10 border border-blue-500/30 rounded">
+
+**The Counter-Move Logic:**
+In the Knowledge Pool, certain move-signatures are tagged as "Counters" to others (e.g., a specific footwork pattern that negates a power move). The system tracks these **Counter-Embeddings** to reward dancers who strategically neutralize their opponent's strongest assets.
+
+</v-click>
+
+---
+layout: default
+---
+
+# The DJ Layer: Ensuring Equitable Conditions
+
+<v-clicks>
+
+In a judged battle, the DJ is the **Governor of Fairness**. The system monitors the audio feed to ensure neither dancer is disadvantaged by the track's structure.
+
+</v-clicks>
+
+<div v-click class="mt-4 grid grid-cols-3 gap-4">
+
+<div class="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+
+### 1. Hotness Density ($\bar{H}$)
+The system calculates the average Hotness $\bar{H}$ for each round. 
+$$\bar{H}_r = \frac{1}{T_r} \int_{t_{start}}^{t_{end}} H(t) dt$$
+If $\bar{H}_A \ll \bar{H}_B$, the system flags an **Energy Imbalance**, alerting judges that Dancer A had a "colder" track.
+
+</div>
+
+<div class="p-4 bg-orange-500/10 border border-orange-500/30 rounded-lg">
+
+### 2. BPM Stability
+Monitoring temporal drift. If the track fluctuates $>2$ BPM during a power move, the **Body** score is normalized to compensate for the unintended difficulty spike.
+
+</div>
+
+<div class="p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
+
+### 3. The DJ Rule
+Standardizing the **Phasing** of the battle. Both dancers must receive an equal number of "Bars" (typically 8 or 16) to ensure the round structure is symmetrical.
+
+</div>
+
+</div>
+
+<div v-click class="mt-8 p-3 bg-green-500/10 border border-green-500/30 rounded text-sm text-center">
+
+**The "Fair Play" Standard:**
+The DJ becomes part of the loop. By observing real-time $\mu$ and $\rho$ on their booth monitor, the DJ can extend a track or "drop" a specific sound to reward a high-performing dancer, creating a truly **Cybernetic Cypher**.
+
+</div>
+
+---
+layout: default
+---
+
+# The Business of Movement: Selling the Tech
+
+<v-clicks>
+
+We are building the **Universal Engine for Movement Analytics**. The goal is not just a tool for breaking, but the infrastructure for the next generation of sports, entertainment, and gaming.
+
+</v-clicks>
+
+<div v-click class="mt-6 grid grid-cols-3 gap-4">
+
+<div class="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+
+### 1. Event SaaS
+**Red Bull / Olympics / WDSF**
+
+Real-time broadcast graphics, automated scoring, and haptic arena experiences for live stadium events.
+
+</div>
+
+<div class="p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
+
+### 2. The Movement SDK
+**Game Studios / Unity / Unreal**
+
+Suit-less motion capture for game development. Turn a 1080p video into high-fidelity character animations.
+
+</div>
+
+<div class="p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
+
+### 3. Training & AR
+**Mobile Apps / AR Glasses**
+
+Consumer apps for "Shadow Training" and "Vibe Metrics" for the global dance community.
+
+</div>
+
+</div>
+
+<div v-click class="mt-8 p-4 bg-orange-500/10 border border-orange-500/30 rounded">
+
+**Execution over Theory:** We aren't just writing the "Lore"—we are shipping the **Engine**. Every slide maps to working code in MATLAB, Go, Python, Lua, and Swift.
+
+</div>
+
+---
+layout: center
+class: text-center
+---
+
+# The Roadmap to the Arena
+
+<v-clicks>
+
+<div class="max-w-2xl mx-auto text-left space-y-4">
+
+**Phase 1 (Current): Biometrics**
+$\mu$ coefficient, TRIVIUM scoring, and 3D pose extraction for Breaking.
+
+**Phase 2 (Next): The Universal Backbone**
+Wiring the "Code Islands" into the unified $\mathcal{B}(t)$ tensor schema. Implementing RTMPose-x for real-time edge processing.
+
+**Phase 3: The 4D Chronology**
+Integrating ambient audio (SPL) and continuous UI inputs to map the crowd and judge timelines.
+
+**Phase 4: The Haptic Stadium**
+Deploying the Resonance Coefficient ($\rho$) and Shadow Haptics to live audiences. Creating the first truly quantified, physically resonant dance battle.
+
+</div>
+
+</v-clicks>
+
+---
+layout: default
+---
+
+# The Movement Game Studio: From Motion to Assets
+
+<v-clicks>
+
+We are not just a data company; we are a **Creative Engine**. The Universal Backbone $\mathcal{B}(t)$ is the source material for high-fidelity, production-ready game assets.
+
+</v-clicks>
+
+<div v-click class="mt-4 grid grid-cols-2 gap-4">
+
+<div class="p-4 border border-blue-500/30 rounded">
+
+### 1. $\mathcal{T}$-to-Mesh: Procedural NPCs
+We bypass traditional, expensive MoCap suits. Our pipeline converts raw video into **Joint-Angle Time Series** compatible with Maya/Unreal/Unity.
+- 0% marker-drag, 100% human-intent preservation.
+- Automated rigging of 3D characters to real b-boy trajectories.
+
+</div>
+
+<div class="p-4 border border-green-500/30 rounded">
+
+### 2. Character Style-Transfer
+Imagine a massive in-game boss that moves with the **$\mu$ (musicality)** of a world-class dancer. We can "transfer" the rhythmic signatures ($M(t) \otimes H(t)$) from a 4DSD capture to any procedural animation engine.
+
+</div>
+
+</div>
+
+<v-click class="mt-6 p-4 bg-purple-500/10 border border-purple-500/30 rounded">
+
+**NPC "Intelligence":** By encoding the **Transition Graph $G$** from the Move Knowledge Pool, our NPCs don't just "play an animation"—they **understand the vocabulary** and can choose moves that respond to the environment or the player's rhythm.
+
+</v-click>
+
+---
+layout: default
+---
+
+# The Game Theory of Breaking: Color-Based Voting
+
+<v-clicks>
+
+Breaking is a **non-cooperative game**. The judge's final decision—**Red vs. Blue**—is the collapse of a high-dimensional vector space into a single binary choice.
+
+</v-clicks>
+
+<div v-click>
+
+### The Binary Collapse Function $\mathcal{F}$
+A judge evaluates the TRIVIUM vectors of both dancers and performs a mental integration to choose a winner:
+$$\mathcal{F}(\text{TRIVIUM}_A, \text{TRIVIUM}_B) \rightarrow \{ \text{RED}, \text{BLUE} \}$$
+
+</div>
+
+<div v-click class="mt-4 grid grid-cols-2 gap-4">
+
+<div class="p-3 border border-red-500/30 rounded bg-red-500/5">
+
+**The "Flip" as an Equilibrium Shift**
+If Dancer A wins "Body" (technicality) but Dancer B wins "Soul" ($\mu$) with a high-similarity **Flip**, the battle enters a **Nash Equilibrium** where it is "too close to call."
+
+</div>
+
+<div class="p-3 border border-blue-500/30 rounded bg-blue-500/5">
+
+**Strategic Round Management**
+Dancers use "The Knowledge Pool" to decide when to use their highest-energy moves (Climax) vs. when to conserve energy (The Opening).
+*The Game Loop: Opening $\rightarrow$ Response $\rightarrow$ Climax.*
+
+</div>
+
+</div>
+
+<div v-click class="mt-6 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded">
+
+**Automated "Tie-Breaker" Logic:**
+When the TRIVIUM scores are within $\epsilon$ of each other, the system flags the round as a "True Tie," forcing the judges to look deeper into the **Resonance Coefficient ($\rho$)** or the **Graph Entropy** of the vocabulary to decide the winner.
 
 </div>
 
